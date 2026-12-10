@@ -8,11 +8,21 @@ Proyecto de 2021–2022, hecho en C# con .NET Framework 4.7.2.
 
 ## Demo
 
-![Demo: tres comprobantes de ejemplo se unen en el PDF del mes](docs/demo.gif)
+Las dos demos hacen lo mismo con datos inventados: tres PDF de ejemplo en una unidad `G:` de prueba se unen en `2026_11\ComprobantesMes_11.pdf` y se borran de la carpeta de entrada.
 
-*Demo con datos inventados: tres PDF de ejemplo en una unidad `G:` de prueba se unen en `2026_11\ComprobantesMes_11.pdf` y se borran de la carpeta de entrada.*
+### Con IA (versión actual)
+
+![Demo con IA: tres comprobantes de ejemplo se unen en el PDF del mes y la app avisa qué unió](docs/demo.gif)
 
 **Descargar:** [UnirPdfsDrive-v1.0.1.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/latest/download/UnirPdfsDrive-v1.0.1.zip) (en la [página de Releases](https://github.com/Gurizzo/Unir-PDFs-Drive/releases)). Se descomprime en cualquier carpeta, se edita `UnirPdfsDrive.exe.config` con las carpetas propias (ver [Cómo usarla](#cómo-usarla)) y se ejecuta `UnirPdfsDrive.exe`. No necesita instalación.
+
+### Sin IA (versión original, 2022)
+
+![Demo sin IA: el código original une los tres comprobantes de ejemplo sin mostrar ningún mensaje](docs/demo-sin-ia.gif)
+
+El código original de la rama [`codigo-sin-ia-legacy`](https://github.com/Gurizzo/Unir-PDFs-Drive/tree/codigo-sin-ia-legacy) no muestra mensajes y la carpeta de salida está fija en `G:\Mi unidad\Facturas`.
+
+**Descargar:** [UnirPdfsDrive-sin-ia.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/download/sin-ia/UnirPdfsDrive-sin-ia.zip) (Release [Versión original (sin IA)](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/tag/sin-ia)). Es el mismo código original; solo se cambiaron el ícono y el nombre del ejecutable. **Es solo para comparar**: tiene el error que podía borrar PDF sin copiarlos (corregido en v1.0.0), así que hay que usarla únicamente con copias de prueba.
 
 ## Qué hace
 
