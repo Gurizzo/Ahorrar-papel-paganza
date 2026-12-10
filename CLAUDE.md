@@ -23,6 +23,7 @@ Códigos de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error
 - `UnirPdfsDrive.Pruebas/` — pruebas MSTest (proyecto de estilo SDK, `net472`, `PackageReference`).
 - `.github/workflows/ci.yml` — CI en `windows-latest`: restaura, compila en Release y corre las pruebas en cada push y PR a `master`.
 - `docs/demo.gif` — demo para el README y el portfolio (ver "Release y demo").
+- `docs/demo-sin-ia.gif` — la misma demo con el código original sin IA (rama `codigo-sin-ia-legacy`).
 - `LICENSE` — texto oficial de la GNU AGPL v3 (sin modificar).
 - `UnirPdfsDrive/icono.ico` — ícono de la app (16, 32, 48 y 256 px), `ApplicationIcon` del `.csproj`.
 - `assets/icono.svg` — fuente del ícono (diseño propio); `assets/generar-icono.py` regenera el `.ico` (ver "Ícono").
@@ -96,6 +97,8 @@ Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 - Antes de subirlo, probarlo descomprimido en una carpeta de prueba con la `G:` falsa de `subst` (ver "A mano").
 - `docs/demo.gif` se generó desde la salida real de esa prueba (3 PDF "Comprobante-ejemplo" en `G:\Mi unidad\Facturas`, el `.exe` en `G:\UnirPdfsDrive`), dibujada como una terminal con Pillow (Python). Muestra solo la `G:` de prueba: si se rehace, revisar cada cuadro (sin rutas reales, usuario ni datos personales).
 - El README enlaza `releases/latest/download/UnirPdfsDrive-v1.0.1.zip` (hasta que se publique v1.0.1 ese enlace no anda): si cambia la versión, cambiar el nombre del `.zip` en el README.
+- Versión sin IA: la rama `codigo-sin-ia-legacy` (commit 500a060, 13/02/2022, etiqueta `v0.1.0`) tiene el código original. **No se toca.** Su Release es `sin-ia` ("Versión original (sin IA)", `--latest=false`), con `UnirPdfsDrive-sin-ia.zip` y `demo-sin-ia.gif`. Se compila en una copia temporal de la rama (nunca en la rama): en la copia, `AssemblyTitle` y `AssemblyProduct` de `Properties/AssemblyInfo.cs` pasan a "UnirPdfsDrive (sin IA)", y después `msbuild <la .sln de esa rama> -p:Configuration=Release -p:AssemblyName=UnirPdfsDrive-sin-ia -p:ApplicationIcon=<ruta absoluta a UnirPdfsDrive\icono.ico de master> -p:SignAssembly=false -p:SignManifests=false -p:GenerateManifests=false -p:DebugType=none -p:RootNamespace=UnirPdfsDriveSinIa` (antes, `-t:restore -p:RestorePackagesConfig=true`). El resto del código queda igual. Verificar que el nombre viejo del proyecto no aparezca en `(Get-Item UnirPdfsDrive-sin-ia.exe).VersionInfo`, ni en el `.exe` ni en el `.exe.config`. Ese código no muestra mensajes y tiene la salida fija en `G:\Mi unidad\Facturas`; se prueba igual, con la `G:` falsa de `subst`.
+- `docs/demo-sin-ia.gif` se dibujó igual que `demo.gif` (terminal con Pillow), con la salida real de esa prueba. No puede mostrar el nombre viejo del proyecto ni datos personales: si se rehace, revisar cada cuadro.
 - No hace falta modo demo: la app solo usa las carpetas que se le configuran, y la demo se hace con una unidad y PDF de prueba.
 
 ## Ícono
