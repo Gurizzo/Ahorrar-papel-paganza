@@ -24,7 +24,8 @@ Códigos de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error
 - `.github/workflows/ci.yml` — CI en `windows-latest`: restaura, compila en Release y corre las pruebas en cada push y PR a `master`.
 - `docs/demo.gif` — demo para el README y el portfolio (ver "Release y demo").
 - `LICENSE` — texto oficial de la GNU AGPL v3 (sin modificar).
-- `1606572206558.ico` — ícono (está repetido en la raíz y en el proyecto).
+- `UnirPdfsDrive/icono.ico` — ícono de la app (16, 32, 48 y 256 px), `ApplicationIcon` del `.csproj`.
+- `assets/icono.svg` — fuente del ícono (diseño propio); `assets/generar-icono.py` regenera el `.ico` (ver "Ícono").
 
 ## Compilar
 Con MSBuild de Visual Studio 2022 (`C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe`):
@@ -89,12 +90,18 @@ Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 | PDF con compresión completa (object streams) | **Pierde datos**: se copian 0 páginas de ese PDF y el original se borra igual |
 
 ## Release y demo
-- Release `v1.0.0` (creado como borrador el 10/12/2026; lo publica el dueño del repo). El anterior, `v0.1.0-alpha` (2022), queda como está.
-- El `.zip` del Release (`UnirPdfsDrive-v1.0.0.zip`) tiene una carpeta `UnirPdfsDrive-v1.0.0` con `UnirPdfsDrive.exe`, `UnirPdfsDrive.exe.config`, `itextsharp.dll`, `BouncyCastle.Cryptography.dll`, `LICENSE` y un `LEEME.txt` (sin `.pdb` ni `.xml`). Se arma a mano desde `UnirPdfsDrive\bin\Release\` con `Compress-Archive`, después de compilar en Release.
+- Release `v1.0.0` (publicado el 10/12/2026). El anterior, `v0.1.0-alpha` (2022), queda como está.
+- Release `v1.0.1`: cambia el ícono por uno propio (ver "Ícono"). Se crea como borrador después de mergear el PR del ícono y lo publica el dueño del repo; el `.zip` es `UnirPdfsDrive-v1.0.1.zip`, con la misma estructura (carpeta `UnirPdfsDrive-v1.0.1`).
+- El `.zip` del Release (`UnirPdfsDrive-vX.Y.Z.zip`) tiene una carpeta `UnirPdfsDrive-vX.Y.Z` con `UnirPdfsDrive.exe`, `UnirPdfsDrive.exe.config`, `itextsharp.dll`, `BouncyCastle.Cryptography.dll`, `LICENSE` y un `LEEME.txt` (sin `.pdb` ni `.xml`). Se arma a mano desde `UnirPdfsDrive\bin\Release\` con `Compress-Archive`, después de compilar en Release.
 - Antes de subirlo, probarlo descomprimido en una carpeta de prueba con la `G:` falsa de `subst` (ver "A mano").
 - `docs/demo.gif` se generó desde la salida real de esa prueba (3 PDF "Comprobante-ejemplo" en `G:\Mi unidad\Facturas`, el `.exe` en `G:\UnirPdfsDrive`), dibujada como una terminal con Pillow (Python). Muestra solo la `G:` de prueba: si se rehace, revisar cada cuadro (sin rutas reales, usuario ni datos personales).
-- El README enlaza `releases/latest/download/UnirPdfsDrive-v1.0.0.zip`: si cambia la versión, cambiar el nombre del `.zip` en el README.
+- El README enlaza `releases/latest/download/UnirPdfsDrive-v1.0.1.zip` (hasta que se publique v1.0.1 ese enlace no anda): si cambia la versión, cambiar el nombre del `.zip` en el README.
 - No hace falta modo demo: la app solo usa las carpetas que se le configuran, y la demo se hace con una unidad y PDF de prueba.
+
+## Ícono
+- Diseño **propio** (10/12/2026), dibujado a mano en `assets/icono.svg`: tres hojas apiladas y una flecha roja que junta dos caminos en uno ("varios PDF → uno"). No usa recursos de terceros.
+- Reemplazó al ícono viejo (una "Z" blanca sobre azul, de 2021, sin fuente), que parecía el logo de una empresa. El Release v1.0.0 todavía lo tiene; desde v1.0.1 va el nuevo.
+- Para regenerar el `.ico` después de tocar el SVG: `python assets/generar-icono.py` (necesita Chrome o Edge para dibujar el SVG y `ffmpeg` en el PATH; el `.ico` se arma con la biblioteca estándar de Python). 16, 32 y 48 px van como BMP de 32 bits y 256 px como PNG.
 
 ## Decisiones
 - El 10/12/2026 el repo pasó a llamarse Unir-PDFs-Drive: solución `Unir-PDFs-Drive.sln`, proyecto y ejecutable `UnirPdfsDrive` (`RootNamespace` `UnirPdfsDrive`). El namespace del código sigue siendo `MergePDF` para no renombrar código existente.

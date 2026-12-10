@@ -12,7 +12,7 @@ Proyecto de 2021–2022, hecho en C# con .NET Framework 4.7.2.
 
 *Demo con datos inventados: tres PDF de ejemplo en una unidad `G:` de prueba se unen en `2026_11\ComprobantesMes_11.pdf` y se borran de la carpeta de entrada.*
 
-**Descargar:** [UnirPdfsDrive-v1.0.0.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/latest/download/UnirPdfsDrive-v1.0.0.zip) (en la [página de Releases](https://github.com/Gurizzo/Unir-PDFs-Drive/releases)). Se descomprime en cualquier carpeta, se edita `UnirPdfsDrive.exe.config` con las carpetas propias (ver [Cómo usarla](#cómo-usarla)) y se ejecuta `UnirPdfsDrive.exe`. No necesita instalación.
+**Descargar:** [UnirPdfsDrive-v1.0.1.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/latest/download/UnirPdfsDrive-v1.0.1.zip) (en la [página de Releases](https://github.com/Gurizzo/Unir-PDFs-Drive/releases)). Se descomprime en cualquier carpeta, se edita `UnirPdfsDrive.exe.config` con las carpetas propias (ver [Cómo usarla](#cómo-usarla)) y se ejecuta `UnirPdfsDrive.exe`. No necesita instalación.
 
 ## Qué hace
 
@@ -83,3 +83,5 @@ El CI de GitHub Actions corre estos mismos tres comandos en cada push y PR a `ma
 ## Licencia
 
 [GNU AGPL v3.0](LICENSE). La app usa y redistribuye en el `.zip` del Release [iTextSharp 5.5.13.4](https://www.nuget.org/packages/iTextSharp/5.5.13.4) (AGPL) y [BouncyCastle.Cryptography 2.7.0](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) (MIT).
+
+El ícono es un diseño propio, hecho a mano en [`assets/icono.svg`](assets/icono.svg); no usa recursos de terceros.

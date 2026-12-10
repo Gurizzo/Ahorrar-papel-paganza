@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Ícono de Unir-PDFs-Drive: diseño propio (10/12/2026), dibujado a mano.
+     Hojas apiladas y una flecha roja que junta dos caminos en uno: "varios PDF → uno".
+     Se convierte a UnirPdfsDrive/icono.ico con assets/generar-icono.py. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- hoja del fondo -->
+  <rect x="24" y="12" width="140" height="180" rx="14" fill="#c9d4e0" stroke="#4a5a6e" stroke-width="8"/>
+  <!-- hoja del medio -->
+  <rect x="50" y="38" width="140" height="180" rx="14" fill="#e3e9f0" stroke="#4a5a6e" stroke-width="8"/>
+  <!-- hoja de adelante, con la esquina doblada -->
+  <path d="M90 64 H184 L220 100 V230 a14 14 0 0 1 -14 14 H90 a14 14 0 0 1 -14 -14 V78 a14 14 0 0 1 14 -14 Z"
+        fill="#ffffff" stroke="#24344a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M184 64 V100 H220" fill="#d5dde7" stroke="#24344a" stroke-width="8" stroke-linejoin="round"/>
+  <!-- flecha que une dos caminos en uno -->
+  <path d="M114 116 C114 150 148 146 148 176 M182 116 C182 150 148 146 148 176 V186" fill="none" stroke="#d6362a" stroke-width="16"
+        stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M124 182 H172 L148 218 Z" fill="#d6362a" stroke="#d6362a" stroke-width="6" stroke-linejoin="round"/>
+</svg>
