@@ -8,18 +8,21 @@ Proyecto de 2021–2022, hecho en C# con .NET Framework 4.7.2.
 
 Cada vez que se ejecuta:
 
-1. Toma todos los archivos de la carpeta de entrada (sin entrar en subcarpetas).
-2. Calcula el **mes anterior** a la fecha de hoy (si se corre el 10/12/2026, trabaja con noviembre de 2026).
-3. Crea, si no existe, una subcarpeta `aaaa_MM` (por ejemplo `2026_11`) y dentro el archivo `ComprobantesMes_<mes>.pdf`.
-4. Si ese PDF del mes ya existía, sus páginas van **primero** y los comprobantes nuevos se agregan al final.
-5. **Borra** los archivos de la carpeta de entrada.
+1. Toma los PDF de la carpeta de entrada (sin entrar en subcarpetas). Los archivos que no son PDF, o los PDF que no se pueden leer (vacíos, dañados o protegidos con contraseña), se saltean con un aviso y **quedan en la carpeta**.
+2. Si no hay ningún PDF nuevo, no hace nada.
+3. Calcula el **mes anterior** a la fecha de hoy (si se corre el 10/12/2026, trabaja con noviembre de 2026).
+4. En la carpeta de salida crea, si no existe, una subcarpeta `aaaa_MM` (por ejemplo `2026_11`) y dentro el archivo `ComprobantesMes_<mes>.pdf`.
+5. Si ese PDF del mes ya existía, sus páginas van **primero** y los comprobantes nuevos se agregan al final.
+6. Cuando el PDF del mes quedó guardado y verificado (tiene todas las páginas), **borra** los PDF que unió. Si algo falla, no borra nada y el PDF del mes queda como estaba.
 
-Los PDF originales no se guardan: quedan solo dentro del PDF unido.
+Los PDF originales no se guardan aparte: quedan solo dentro del PDF unido.
+
+Al terminar muestra qué unió y qué salteó. Código de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error (no se borró nada).
 
 ## Requisitos
 
 - Windows con **.NET Framework 4.7.2** o posterior (viene con Windows 10/11).
-- Para compilar: **Visual Studio 2019/2022** (o sus Build Tools) con el paquete de .NET Framework 4.7.2. Las librerías (iTextSharp 5.5.13.2, PDFsharp 1.50, BouncyCastle 1.8.6.1) se bajan de NuGet al compilar.
+- Para compilar: **Visual Studio 2019/2022** (o sus Build Tools) con el paquete de .NET Framework 4.7.2. Las librerías (iTextSharp 5.5.13.4, BouncyCastle.Cryptography 2.7.0, PDFsharp 1.50) se bajan de NuGet al compilar.
 
 ## Compilar
 
@@ -37,25 +40,30 @@ msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release -p:SignManifests=false -p
 
 El proyecto está configurado para firmar el manifiesto de ClickOnce con un certificado que no está en el repo; por eso, para compilar en otra PC, hay que apagar la firma con esas dos propiedades. El ejecutable queda en `UnirPdfsDrive\bin\Release\`.
 
+Para correr las pruebas automáticas (después de compilar):
+
+```powershell
+dotnet test "UnirPdfsDrive.Pruebas\bin\Release\net472\UnirPdfsDrive.Pruebas.dll"
+```
+
 ## Cómo usarla
 
-1. Editar `UnirPdfsDrive.exe.config` (junto al `.exe`) y poner en `DirectorioDeCreacion` la carpeta donde se dejan los PDF:
+1. Editar `UnirPdfsDrive.exe.config` (junto al `.exe`):
+   - `DirectorioDeCreacion`: la carpeta donde se dejan los PDF.
+   - `DirectorioDeSalida`: la carpeta donde se crean las subcarpetas `aaaa_MM` con el PDF de cada mes. Puede ser la misma.
 
    ```xml
    <add key="DirectorioDeCreacion" value="C:\Ejemplo\Comprobantes" />
+   <add key="DirectorioDeSalida" value="C:\Ejemplo\Comprobantes" />
    ```
 
 2. Dejar los PDF del mes en esa carpeta.
 3. Ejecutar `UnirPdfsDrive.exe` (a mano o con el Programador de tareas de Windows, por ejemplo una vez por mes).
 
-> **Atención:** la carpeta de **salida** todavía está fija en el código (`Program.cs`) y apunta a una carpeta de Google Drive en la unidad `G:`. Si esa unidad no existe, la app falla. Para usar otra carpeta hay que cambiar el código y recompilar.
-
 ## Limitaciones conocidas
 
-Comprobadas al probarla el 10/12/2026 (ver `CLAUDE.md`):
-
-- **Puede perder páginas.** Cuenta las páginas de cada PDF buscando texto dentro del archivo; con PDF comprimidos (los que generan muchos sistemas actuales) cuenta 0 páginas, no copia nada y **igual borra el original**.
-- Si en la carpeta hay un archivo que no es PDF, se corta con error.
-- Si la carpeta está vacía y todavía no existe el PDF del mes, se corta con error y deja un PDF vacío; a partir de ahí, las siguientes ejecuciones también fallan hasta borrar a mano ese PDF y el archivo `Respaldo.pdf` que queda en la carpeta principal de salida.
-
-Recomendación: **guardar una copia de los comprobantes** antes de usarla hasta que se corrijan estos puntos.
+- Une solo los PDF del nivel superior de la carpeta de entrada; no entra en subcarpetas.
+- Todos los comprobantes que se unen van al PDF del **mes anterior**, sin importar la fecha de cada comprobante.
+- Los PDF protegidos con contraseña se saltean (quedan en la carpeta con un aviso).
+- Si quedó un `Respaldo.pdf` de una versión anterior en la carpeta, se saltea con un aviso: revisarlo y borrarlo a mano.
+- Usa iTextSharp 5, que está discontinuado y tiene licencia AGPL.

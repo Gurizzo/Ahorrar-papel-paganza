@@ -3,19 +3,24 @@
 Reglas generales en `~/.claude/CLAUDE.md`. Este archivo cuenta lo propio de este repo.
 
 ## Qué es
-App de consola (C#, .NET Framework 4.7.2, proyecto de estilo viejo con `packages.config`) que une en un solo PDF por mes los comprobantes que se dejan en una carpeta (pensada para una carpeta de Google Drive). Repo **público**, de 2021–2022, sin cambios desde el 13/02/2022.
+App de consola (C#, .NET Framework 4.7.2, proyecto de estilo viejo con `packages.config`) que une en un solo PDF por mes los comprobantes que se dejan en una carpeta (pensada para una carpeta de Google Drive). Repo **público**, de 2021–2022; el 10/12/2026 se corrigió la pérdida de datos y se agregaron pruebas.
 
-Flujo de `Program.Main` → `MergePDF(List<string>)`:
-1. Lee todos los archivos (nivel superior) de `DirectorioDeCreacion` (`App.config`).
-2. Mes de trabajo = `DateTime.Now.AddMonths(-1)`; carpeta `aaaa_MM`, archivo `ComprobantesMes_<M>.pdf`.
-3. Si el PDF del mes existe, lo copia a `Respaldo.pdf` (en la carpeta raíz de salida) y lo pone primero en la lista.
-4. Une todo con iTextSharp (`PdfCopy`) y **borra todos los archivos** de la carpeta de entrada.
+Flujo de `Program.Main` → `UnidorDePdfs.Unir(entrada, salida, fecha)`:
+1. Lee los archivos (nivel superior) de `DirectorioDeCreacion`. Saltea y avisa los que no son `.pdf`, los PDF que no se pueden leer (0 bytes, dañados, protegidos con contraseña) y un `Respaldo.pdf` dejado por la versión vieja cuando la entrada es la carpeta de salida. Los salteados quedan en la carpeta.
+2. Si no hay ningún PDF válido, no crea ni modifica nada.
+3. Mes de trabajo = `fecha.AddMonths(-1)`; carpeta `<DirectorioDeSalida>\aaaa_MM`, archivo `ComprobantesMes_<M>.pdf`.
+4. Une (el PDF del mes, si existe, primero) en `ComprobantesMes_<M>.pdf.tmp` con `PdfCopy` y `reader.NumberOfPages`; verifica que el temporal tenga las páginas esperadas y recién entonces reemplaza el PDF del mes (`File.Replace`/`File.Move`).
+5. Solo después borra los PDF que se unieron. Si algo falla antes, borra el temporal y no toca ninguna entrada ni el PDF del mes.
+
+Códigos de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error (no se borró nada).
 
 ## Estructura
 - `Unir-PDFs-Drive.sln` — solución.
-- `UnirPdfsDrive/Program.cs` — todo el código (namespace `MergePDF`).
-- `UnirPdfsDrive/App.config` — clave `DirectorioDeCreacion` (carpeta de entrada).
-- `UnirPdfsDrive/packages.config` — iTextSharp 5.5.13.2, PDFsharp 1.50.5147, BouncyCastle 1.8.6.1.
+- `UnirPdfsDrive/Program.cs` — lee la configuración, llama a `UnidorDePdfs` y muestra avisos (namespace `MergePDF`).
+- `UnirPdfsDrive/UnidorDePdfs.cs` — la lógica, sin rutas fijas (recibe carpetas y fecha), para poder probarla.
+- `UnirPdfsDrive/App.config` — `DirectorioDeCreacion` (entrada) y `DirectorioDeSalida` (salida); por defecto las dos son la misma carpeta de `G:`.
+- `UnirPdfsDrive/packages.config` — iTextSharp 5.5.13.4, BouncyCastle.Cryptography 2.7.0, PDFsharp 1.50.5147 (no se usa).
+- `UnirPdfsDrive.Pruebas/` — pruebas MSTest (proyecto de estilo SDK, `net472`, `PackageReference`).
 - `1606572206558.ico` — ícono (está repetido en la raíz y en el proyecto).
 
 ## Compilar
@@ -27,24 +32,46 @@ msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release -p:SignManifests=false -p
 ```
 
 - Sin `SignManifests=false` **y** `SignAssembly=false` falla con `MSB3323`: el `.csproj` pide firmar el manifiesto ClickOnce con un certificado (`.pfx`) que no está en el repo ni en el almacén de certificados. No subir nunca ese `.pfx`.
-- `dotnet build` no sirve (proyecto viejo de .NET Framework con `packages.config`).
+- `dotnet build` no sirve (proyecto viejo de .NET Framework con `packages.config`). La solución mezcla ese proyecto con el de pruebas (estilo SDK): el `-t:restore` de MSBuild restaura los dos.
+- iTextSharp se quedó en **5.5.13.4** a propósito: desde 5.5.13.5 el `itextsharp.dll` referencia `itext.commons`, pero el paquete no lo declara como dependencia y faltan tipos al cargarlo.
 - `packages/`, `bin/` y `obj/` están en `.gitignore`.
 
 ## Pruebas
-**No tiene pruebas automáticas.** Se prueba a mano.
-
-La carpeta de salida está fija en `Program.cs` en la unidad `G:`. Para probar sin tocar datos reales, montar una `G:` falsa con `subst` apuntando a una carpeta temporal, copiar `bin\Release` a otra carpeta y correr el `.exe` con la configuración por defecto (que apunta a la misma carpeta raíz de `G:`):
+### Automáticas
+Después de compilar en Release:
 
 ```powershell
-subst G: C:\Temp\prueba-gdrive   # crear antes la carpeta y la subcarpeta de Facturas que usa Program.cs
+dotnet test "UnirPdfsDrive.Pruebas\bin\Release\net472\UnirPdfsDrive.Pruebas.dll"
+```
+
+10 pruebas (`PruebasUnidorDePdfs`): generan PDF inventados en una carpeta temporal y cubren los 7 casos de la tabla de abajo, PDF de 0 bytes, falla durante la unión (no borra nada), carpeta de salida distinta y corrida en enero (usa diciembre del año anterior).
+
+### A mano
+Para probar el `.exe` sin tocar datos reales, montar una `G:` falsa con `subst` apuntando a una carpeta temporal, copiar `bin\Release` a otra carpeta y correr el `.exe` con la configuración por defecto (las dos claves apuntan a la misma carpeta de `G:`):
+
+```powershell
+subst G: C:\Temp\prueba-gdrive   # crear antes la subcarpeta "Mi unidad\Facturas"
 # ... dejar PDF de prueba, correr el .exe, revisar el resultado ...
 subst G: /D
 ```
 
-Para revisar el resultado se puede cargar `itextsharp.dll` desde PowerShell 5.1 (`Add-Type`) y usar `PdfReader.NumberOfPages` y `PdfTextExtractor.GetTextFromPage`. Usar PDF inventados, nunca comprobantes reales.
+Para revisar el resultado se puede cargar `BouncyCastle.Cryptography.dll` y después `itextsharp.dll` desde PowerShell 5.1 (`Add-Type`) y usar `PdfReader.NumberOfPages` y `PdfTextExtractor.GetTextFromPage`. Usar PDF inventados, nunca comprobantes reales.
 
-### Resultado de la prueba del 10/12/2026 (PC, Windows 11, VS 2022)
-Compilación Release OK (con las dos propiedades de arriba). Corridas con PDF de prueba sin comprimir y uno con compresión completa:
+### Resultado de la prueba del 10/12/2026, después del arreglo (PC, Windows 11, VS 2022)
+Compilación Release OK, 10/10 pruebas automáticas OK y los mismos casos a mano con `subst`:
+
+| Caso | Resultado |
+|---|---|
+| 2 PDF (1 y 2 páginas), sin PDF del mes previo | OK: 3 páginas en orden; entrada vaciada; código 0 |
+| 1 PDF nuevo con PDF del mes ya existente | OK: 4 páginas, las viejas primero |
+| Entrada vacía, con PDF del mes existente | OK: el PDF queda idéntico (mismo hash) |
+| Entrada vacía, sin PDF del mes | OK: no crea nada (ni carpeta ni PDF) |
+| Archivo `.txt` y PDF de 0 bytes en la entrada | OK: se saltean con aviso y quedan; el PDF válido se une; no queda `Respaldo.pdf`; código 1 |
+| `Respaldo.pdf` de la versión vieja colgado | OK: se saltea con aviso (no se duplica) y la corrida termina bien |
+| PDF con compresión completa (object streams) | OK: se copian sus 3 páginas |
+
+### Resultado de la prueba del 10/12/2026, antes del arreglo
+Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 
 | Caso | Resultado |
 |---|---|
@@ -58,16 +85,13 @@ Compilación Release OK (con las dos propiedades de arriba). Corridas con PDF de
 
 ## Decisiones
 - El 10/12/2026 el repo pasó a llamarse Unir-PDFs-Drive: solución `Unir-PDFs-Drive.sln`, proyecto y ejecutable `UnirPdfsDrive` (`RootNamespace` `UnirPdfsDrive`). El namespace del código sigue siendo `MergePDF` para no renombrar código existente.
-- La entrada se configura en `App.config`; la salida quedó fija en el código (el README de 2021 ya prometía una interfaz para elegir carpetas, nunca se hizo).
-- `Respaldo.pdf` se escribe en la carpeta raíz de salida; solo se borra solo si la carpeta de entrada es esa misma carpeta (como en la configuración por defecto).
+- Entrada y salida se configuran en `App.config` (`DirectorioDeCreacion`, `DirectorioDeSalida`). El valor por defecto sigue siendo la carpeta de `G:` de siempre, para no cambiar el comportamiento de quien ya la usa.
+- Ya no se crea `Respaldo.pdf`: el PDF del mes se escribe en un `.tmp` y se reemplaza solo cuando está completo. Si aparece un `Respaldo.pdf` viejo en la entrada se saltea y se avisa, para no duplicar páginas.
+- Un archivo salteado (no PDF, dañado o protegido) no frena la corrida: se unen los válidos y el salteado queda en la carpeta. Un error durante la unión sí frena todo y no borra nada.
 
 ## Pendientes
-- **Bug de pérdida de datos:** `TotalPageCount` cuenta páginas con una regex sobre el archivo crudo. Cambiarlo por `reader.NumberOfPages` y no borrar la entrada si algo falló.
-- Ignorar los archivos que no sean `.pdf` y no crear el PDF si no hay páginas.
-- Usar `File.Copy(..., true)` o un archivo temporal para el respaldo, y borrarlo al terminar.
-- Sacar la ruta de salida y la de `Respaldo.pdf` a `App.config`.
-- Código muerto: la sobrecarga `MergePDF(string, string)` (ruta fija a `D:`), el `using PdfSharp` (PDFsharp no se usa) y `mesActual.AddYears(-1)` (no hace nada; `AddMonths(-1)` ya resuelve enero).
+- El paquete PDFsharp sigue referenciado pero no se usa: se puede sacar.
 - El `.csproj` todavía tiene la configuración de firma ClickOnce (`ManifestKeyFile`, `ManifestCertificateThumbprint`, `SignManifests`, `SignAssembly`); conviene limpiarla. (`PublishUrl` ya quedó genérico: `publish\`.)
-- Dependencias viejas: BouncyCastle 1.8.6.1 tiene 4 avisos de vulnerabilidad moderada (NU1902) e iTextSharp 5 está discontinuado (AGPL). Si se arregla, evaluar migrar.
-- Pruebas automáticas propuestas (requieren separar la lógica de las rutas fijas): proyecto de pruebas (MSTest/xUnit) que genere PDF en una carpeta temporal y verifique orden y cantidad de páginas, agregado a un PDF existente, PDF comprimido, entrada vacía, archivo no PDF y cambio de año (correr en enero → carpeta de diciembre del año anterior).
+- iTextSharp 5 está discontinuado (AGPL). BouncyCastle ya está en 2.7.0, sin avisos NU1902. A largo plazo, evaluar migrar a otra librería.
+- No hay CI: las pruebas se corren a mano.
 - No hay Release, `docs/demo.gif` ni modo demo para el portfolio.
