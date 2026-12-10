@@ -39,6 +39,27 @@ Los PDF originales no se guardan aparte: quedan solo dentro del PDF unido.
 
 Al terminar muestra qué unió y qué salteó. Código de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error (no se borró nada).
 
+## Temas que trabaja
+
+**Desde el código original (2021–2022)**
+
+- **Unir PDF con iTextSharp 5**: `PdfReader`, `PdfCopy` y `Document` para copiar las páginas de varios PDF a uno nuevo. Hoy está en `UnidorDePdfs.EscribirUnion` ([`UnirPdfsDrive/UnidorDePdfs.cs`](UnirPdfsDrive/UnidorDePdfs.cs)).
+- **Archivos y carpetas con `System.IO`**: listar los archivos de la carpeta de entrada, crear la subcarpeta del mes y borrar los PDF ya unidos (`Directory`, `File`, `FileInfo`), en `UnidorDePdfs.Unir`.
+- **Configuración con `App.config`**: las carpetas se leen con `ConfigurationManager.AppSettings` en [`UnirPdfsDrive/Program.cs`](UnirPdfsDrive/Program.cs); el archivo es [`UnirPdfsDrive/App.config`](UnirPdfsDrive/App.config) (junto al `.exe` se llama `UnirPdfsDrive.exe.config`).
+- **Fechas**: el mes anterior con `DateTime.AddMonths(-1)` y el nombre de carpeta `aaaa_MM` con `ToString("yyyy_MM")`, en `UnidorDePdfs.Unir`.
+- **Paquetes NuGet con `packages.config`** en un proyecto de .NET Framework de estilo viejo ([`UnirPdfsDrive/packages.config`](UnirPdfsDrive/packages.config)).
+
+**Sumado después (con IA, desde el 10/12/2026)**
+
+- **Lógica separada de la consola**: la clase `UnidorDePdfs` recibe carpetas y fecha (sin rutas fijas) y devuelve un `ResultadoDeUnion` con lo unido y los avisos, para poder probarla.
+- **Escritura segura**: el PDF del mes se arma en un `.tmp`, se cuentan sus páginas con `PdfReader.NumberOfPages` y recién entonces se reemplaza con `File.Replace` / `File.Move` y se borran las entradas (`UnidorDePdfs.EscribirUnion`, `ReemplazarArchivo`).
+- **Validación de entradas**: los archivos que no son PDF, vacíos, dañados o con contraseña se saltean con aviso (`UnidorDePdfs.BuscarPdfValidos`, `ValidarPdf`).
+- **Códigos de salida**: `Main` devuelve `0`, `1` o `2` según el resultado ([`UnirPdfsDrive/Program.cs`](UnirPdfsDrive/Program.cs)).
+- **Pruebas automáticas con MSTest**: 10 pruebas que generan PDF inventados en una carpeta temporal ([`UnirPdfsDrive.Pruebas/PruebasUnidorDePdfs.cs`](UnirPdfsDrive.Pruebas/PruebasUnidorDePdfs.cs)), en un proyecto de estilo SDK que convive con el proyecto viejo en la misma solución.
+- **CI con GitHub Actions**: restaura, compila con MSBuild y corre las pruebas en cada push y PR ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+- **Ícono generado por script**: SVG hecho a mano convertido a `.ico` multi-tamaño con Python, ffmpeg y un navegador sin ventana ([`assets/generar-icono.py`](assets/generar-icono.py)).
+- **Release y licencia**: `.zip` listo para usar en los Releases y licencia AGPL-3.0 por usar iTextSharp 5.
+
 ## Requisitos
 
 - Windows con **.NET Framework 4.7.2** o posterior (viene con Windows 10/11).
@@ -89,6 +110,12 @@ El CI de GitHub Actions corre estos mismos tres comandos en cada push y PR a `ma
 - Los PDF protegidos con contraseña se saltean (quedan en la carpeta con un aviso).
 - Si quedó un `Respaldo.pdf` de una versión anterior en la carpeta, se saltea con un aviso: revisarlo y borrarlo a mano.
 - Usa iTextSharp 5, que está discontinuado y tiene licencia AGPL.
+
+## Código original (sin IA)
+
+La rama [`codigo-sin-ia-legacy`](https://github.com/Gurizzo/Unir-PDFs-Drive/tree/codigo-sin-ia-legacy) tiene el código tal como lo escribió el autor, sin IA: es el último commit del 13/02/2022 (el mismo de la etiqueta `v0.1.0`). En esa versión la app se llamaba "Ahorrar papel" y todo estaba en un solo `Program.cs`: la carpeta de entrada se leía de `App.config` y la de salida estaba fija en el código (`G:\Mi unidad\Facturas`).
+
+Desde el 10/12/2026, con IA, se renombró el proyecto a Unir-PDFs-Drive, se corrigió la pérdida de PDF (incluidos los PDF con compresión completa), se separó la lógica en `UnidorDePdfs` y se sumaron pruebas, CI, licencia, ícono propio, demo y Releases.
 
 ## Licencia
 
