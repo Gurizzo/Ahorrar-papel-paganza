@@ -22,7 +22,7 @@ Las dos demos hacen lo mismo con datos inventados: tres PDF de ejemplo en una un
 
 El código original de la rama [`codigo-sin-ia-legacy`](https://github.com/Gurizzo/Unir-PDFs-Drive/tree/codigo-sin-ia-legacy) no muestra mensajes y la carpeta de salida está fija en `G:\Mi unidad\Facturas`.
 
-**Descargar:** [UnirPdfsDrive-sin-ia.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/download/sin-ia/UnirPdfsDrive-sin-ia.zip) (Release [Versión original (sin IA)](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/tag/sin-ia)). Es el mismo código original; solo se cambiaron el ícono y el nombre del ejecutable. **Es solo para comparar**: tiene el error que podía borrar PDF sin copiarlos (corregido en v1.0.0), así que hay que usarla únicamente con copias de prueba.
+**Descargar:** [UnirPdfsDrive-sin-ia.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/download/sin-ia/UnirPdfsDrive-sin-ia.zip) (Release [Versión original (sin IA)](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/tag/sin-ia)). Es el mismo código original; solo se cambiaron el ícono y el nombre (ejecutable y metadatos). **Es solo para comparar**: tiene el error que podía borrar PDF sin copiarlos (corregido en v1.0.0), así que hay que usarla únicamente con copias de prueba.
 
 ## Qué hace
 
