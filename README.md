@@ -1,4 +1,4 @@
-# Ahorrar-papel-paganza  ༼ つ ◕_◕ ༽つ
+# Unir-PDFs-Drive  ༼ つ ◕_◕ ༽つ
 
 Aplicación de consola para Windows que **junta en un solo PDF por mes** todos los comprobantes (facturas, recibos) que se van dejando en una carpeta, por ejemplo una carpeta sincronizada con Google Drive. Así no hace falta imprimir cada comprobante por separado.
 
@@ -23,30 +23,30 @@ Los PDF originales no se guardan: quedan solo dentro del PDF unido.
 
 ## Compilar
 
-Desde Visual Studio: abrir `Ahorrar papel paganza.sln` y compilar en **Release**.
+Desde Visual Studio: abrir `Unir-PDFs-Drive.sln` y compilar en **Release**.
 
 Desde la terminal (Developer PowerShell de Visual Studio):
 
 ```powershell
-msbuild "Ahorrar papel paganza.sln" -t:restore -p:RestorePackagesConfig=true
+msbuild "Unir-PDFs-Drive.sln" -t:restore -p:RestorePackagesConfig=true
 ```
 
 ```powershell
-msbuild "Ahorrar papel paganza.sln" -p:Configuration=Release -p:SignManifests=false -p:SignAssembly=false
+msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release -p:SignManifests=false -p:SignAssembly=false
 ```
 
-El proyecto está configurado para firmar el manifiesto de ClickOnce con un certificado que no está en el repo; por eso, para compilar en otra PC, hay que apagar la firma con esas dos propiedades. El ejecutable queda en `Ahorrar papel paganza\bin\Release\`.
+El proyecto está configurado para firmar el manifiesto de ClickOnce con un certificado que no está en el repo; por eso, para compilar en otra PC, hay que apagar la firma con esas dos propiedades. El ejecutable queda en `UnirPdfsDrive\bin\Release\`.
 
 ## Cómo usarla
 
-1. Editar `Ahorrar papel paganza.exe.config` (junto al `.exe`) y poner en `DirectorioDeCreacion` la carpeta donde se dejan los PDF:
+1. Editar `UnirPdfsDrive.exe.config` (junto al `.exe`) y poner en `DirectorioDeCreacion` la carpeta donde se dejan los PDF:
 
    ```xml
    <add key="DirectorioDeCreacion" value="C:\Ejemplo\Comprobantes" />
    ```
 
 2. Dejar los PDF del mes en esa carpeta.
-3. Ejecutar `Ahorrar papel paganza.exe` (a mano o con el Programador de tareas de Windows, por ejemplo una vez por mes).
+3. Ejecutar `UnirPdfsDrive.exe` (a mano o con el Programador de tareas de Windows, por ejemplo una vez por mes).
 
 > **Atención:** la carpeta de **salida** todavía está fija en el código (`Program.cs`) y apunta a una carpeta de Google Drive en la unidad `G:`. Si esa unidad no existe, la app falla. Para usar otra carpeta hay que cambiar el código y recompilar.
 

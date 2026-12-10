@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.31624.102
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ahorrar papel paganza", "Ahorrar papel paganza\Ahorrar papel paganza.csproj", "{55F71E58-619E-4192-B3F0-3BE9CB77EC9B}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnirPdfsDrive", "UnirPdfsDrive\UnirPdfsDrive.csproj", "{55F71E58-619E-4192-B3F0-3BE9CB77EC9B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
