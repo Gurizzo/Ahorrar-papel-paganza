@@ -3,7 +3,7 @@
 Reglas generales en `~/.claude/CLAUDE.md`. Este archivo cuenta lo propio de este repo.
 
 ## Qué es
-App de consola (C#, .NET Framework 4.7.2, proyecto de estilo viejo con `packages.config`) que une en un solo PDF por mes los comprobantes que se dejan en una carpeta (pensada para una carpeta de Google Drive). Repo **público**, de 2021–2022; el 10/12/2026 se corrigió la pérdida de datos y se agregaron pruebas.
+App de consola (C#, .NET Framework 4.7.2, proyecto de estilo viejo con `packages.config`) que une en un solo PDF por mes los comprobantes que se dejan en una carpeta (pensada para una carpeta de Google Drive). Repo **público**, de 2021–2022; el 10/12/2026 se corrigió la pérdida de datos, se agregaron pruebas y CI, y se preparó el Release v1.0.0 con demo.
 
 Flujo de `Program.Main` → `UnidorDePdfs.Unir(entrada, salida, fecha)`:
 1. Lee los archivos (nivel superior) de `DirectorioDeCreacion`. Saltea y avisa los que no son `.pdf`, los PDF que no se pueden leer (0 bytes, dañados, protegidos con contraseña) y un `Respaldo.pdf` dejado por la versión vieja cuando la entrada es la carpeta de salida. Los salteados quedan en la carpeta.
@@ -19,8 +19,10 @@ Códigos de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error
 - `UnirPdfsDrive/Program.cs` — lee la configuración, llama a `UnidorDePdfs` y muestra avisos (namespace `MergePDF`).
 - `UnirPdfsDrive/UnidorDePdfs.cs` — la lógica, sin rutas fijas (recibe carpetas y fecha), para poder probarla.
 - `UnirPdfsDrive/App.config` — `DirectorioDeCreacion` (entrada) y `DirectorioDeSalida` (salida); por defecto las dos son la misma carpeta de `G:`.
-- `UnirPdfsDrive/packages.config` — iTextSharp 5.5.13.4, BouncyCastle.Cryptography 2.7.0, PDFsharp 1.50.5147 (no se usa).
+- `UnirPdfsDrive/packages.config` — iTextSharp 5.5.13.4 y BouncyCastle.Cryptography 2.7.0.
 - `UnirPdfsDrive.Pruebas/` — pruebas MSTest (proyecto de estilo SDK, `net472`, `PackageReference`).
+- `.github/workflows/ci.yml` — CI en `windows-latest`: restaura, compila en Release y corre las pruebas en cada push y PR a `master`.
+- `docs/demo.gif` — demo para el README y el portfolio (ver "Release y demo").
 - `1606572206558.ico` — ícono (está repetido en la raíz y en el proyecto).
 
 ## Compilar
@@ -28,10 +30,10 @@ Con MSBuild de Visual Studio 2022 (`C:\Program Files\Microsoft Visual Studio\202
 
 ```powershell
 msbuild "Unir-PDFs-Drive.sln" -t:restore -p:RestorePackagesConfig=true
-msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release -p:SignManifests=false -p:SignAssembly=false
+msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release
 ```
 
-- Sin `SignManifests=false` **y** `SignAssembly=false` falla con `MSB3323`: el `.csproj` pide firmar el manifiesto ClickOnce con un certificado (`.pfx`) que no está en el repo ni en el almacén de certificados. No subir nunca ese `.pfx`.
+- El 10/12/2026 se sacó del `.csproj` la publicación y firma ClickOnce (el certificado `.pfx` nunca estuvo en el repo), así que compila con un `msbuild` común. No volver a agregar firma con certificados locales ni subir un `.pfx`.
 - `dotnet build` no sirve (proyecto viejo de .NET Framework con `packages.config`). La solución mezcla ese proyecto con el de pruebas (estilo SDK): el `-t:restore` de MSBuild restaura los dos.
 - iTextSharp se quedó en **5.5.13.4** a propósito: desde 5.5.13.5 el `itextsharp.dll` referencia `itext.commons`, pero el paquete no lo declara como dependencia y faltan tipos al cargarlo.
 - `packages/`, `bin/` y `obj/` están en `.gitignore`.
@@ -43,6 +45,8 @@ Después de compilar en Release:
 ```powershell
 dotnet test "UnirPdfsDrive.Pruebas\bin\Release\net472\UnirPdfsDrive.Pruebas.dll"
 ```
+
+El CI corre estos mismos comandos (con `microsoft/setup-msbuild`).
 
 10 pruebas (`PruebasUnidorDePdfs`): generan PDF inventados en una carpeta temporal y cubren los 7 casos de la tabla de abajo, PDF de 0 bytes, falla durante la unión (no borra nada), carpeta de salida distinta y corrida en enero (usa diciembre del año anterior).
 
@@ -83,6 +87,14 @@ Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 | Corrida siguiente con `Respaldo.pdf` colgado | **Falla** siempre (`File.Copy` sin sobrescribir) hasta borrarlo a mano |
 | PDF con compresión completa (object streams) | **Pierde datos**: se copian 0 páginas de ese PDF y el original se borra igual |
 
+## Release y demo
+- Release `v1.0.0` (creado como borrador el 10/12/2026; lo publica el dueño del repo). El anterior, `v0.1.0-alpha` (2022), queda como está.
+- El `.zip` del Release (`UnirPdfsDrive-v1.0.0.zip`) tiene una carpeta `UnirPdfsDrive-v1.0.0` con `UnirPdfsDrive.exe`, `UnirPdfsDrive.exe.config`, `itextsharp.dll`, `BouncyCastle.Cryptography.dll` y un `LEEME.txt` (sin `.pdb` ni `.xml`). Se arma a mano desde `UnirPdfsDrive\bin\Release\` con `Compress-Archive`, después de compilar en Release.
+- Antes de subirlo, probarlo descomprimido en una carpeta de prueba con la `G:` falsa de `subst` (ver "A mano").
+- `docs/demo.gif` se generó desde la salida real de esa prueba (3 PDF "Comprobante-ejemplo" en `G:\Mi unidad\Facturas`, el `.exe` en `G:\UnirPdfsDrive`), dibujada como una terminal con Pillow (Python). Muestra solo la `G:` de prueba: si se rehace, revisar cada cuadro (sin rutas reales, usuario ni datos personales).
+- El README enlaza `releases/latest/download/UnirPdfsDrive-v1.0.0.zip`: si cambia la versión, cambiar el nombre del `.zip` en el README.
+- No hace falta modo demo: la app solo usa las carpetas que se le configuran, y la demo se hace con una unidad y PDF de prueba.
+
 ## Decisiones
 - El 10/12/2026 el repo pasó a llamarse Unir-PDFs-Drive: solución `Unir-PDFs-Drive.sln`, proyecto y ejecutable `UnirPdfsDrive` (`RootNamespace` `UnirPdfsDrive`). El namespace del código sigue siendo `MergePDF` para no renombrar código existente.
 - Entrada y salida se configuran en `App.config` (`DirectorioDeCreacion`, `DirectorioDeSalida`). El valor por defecto sigue siendo la carpeta de `G:` de siempre, para no cambiar el comportamiento de quien ya la usa.
@@ -90,8 +102,6 @@ Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 - Un archivo salteado (no PDF, dañado o protegido) no frena la corrida: se unen los válidos y el salteado queda en la carpeta. Un error durante la unión sí frena todo y no borra nada.
 
 ## Pendientes
-- El paquete PDFsharp sigue referenciado pero no se usa: se puede sacar.
-- El `.csproj` todavía tiene la configuración de firma ClickOnce (`ManifestKeyFile`, `ManifestCertificateThumbprint`, `SignManifests`, `SignAssembly`); conviene limpiarla. (`PublishUrl` ya quedó genérico: `publish\`.)
 - iTextSharp 5 está discontinuado (AGPL). BouncyCastle ya está en 2.7.0, sin avisos NU1902. A largo plazo, evaluar migrar a otra librería.
-- No hay CI: las pruebas se corren a mano.
-- No hay Release, `docs/demo.gif` ni modo demo para el portfolio.
+- El repo no tiene archivo de licencia. Como el `.zip` incluye iTextSharp (AGPL), conviene decidir la licencia del repo (el código fuente ya es público).
+- Sumar la app al portfolio cuando el Release v1.0.0 esté publicado.
