@@ -4,6 +4,16 @@ Aplicación de consola para Windows que **junta en un solo PDF por mes** todos l
 
 Proyecto de 2021–2022, hecho en C# con .NET Framework 4.7.2.
 
+[![CI](https://github.com/Gurizzo/Unir-PDFs-Drive/actions/workflows/ci.yml/badge.svg)](https://github.com/Gurizzo/Unir-PDFs-Drive/actions/workflows/ci.yml)
+
+## Demo
+
+![Demo: tres comprobantes de ejemplo se unen en el PDF del mes](docs/demo.gif)
+
+*Demo con datos inventados: tres PDF de ejemplo en una unidad `G:` de prueba se unen en `2026_11\ComprobantesMes_11.pdf` y se borran de la carpeta de entrada.*
+
+**Descargar:** [UnirPdfsDrive-v1.0.0.zip](https://github.com/Gurizzo/Unir-PDFs-Drive/releases/latest/download/UnirPdfsDrive-v1.0.0.zip) (en la [página de Releases](https://github.com/Gurizzo/Unir-PDFs-Drive/releases)). Se descomprime en cualquier carpeta, se edita `UnirPdfsDrive.exe.config` con las carpetas propias (ver [Cómo usarla](#cómo-usarla)) y se ejecuta `UnirPdfsDrive.exe`. No necesita instalación.
+
 ## Qué hace
 
 Cada vez que se ejecuta:
@@ -22,7 +32,7 @@ Al terminar muestra qué unió y qué salteó. Código de salida: `0` todo bien,
 ## Requisitos
 
 - Windows con **.NET Framework 4.7.2** o posterior (viene con Windows 10/11).
-- Para compilar: **Visual Studio 2019/2022** (o sus Build Tools) con el paquete de .NET Framework 4.7.2. Las librerías (iTextSharp 5.5.13.4, BouncyCastle.Cryptography 2.7.0, PDFsharp 1.50) se bajan de NuGet al compilar.
+- Para compilar: **Visual Studio 2019/2022** (o sus Build Tools) con el paquete de .NET Framework 4.7.2. Las librerías (iTextSharp 5.5.13.4, BouncyCastle.Cryptography 2.7.0) se bajan de NuGet al compilar.
 
 ## Compilar
 
@@ -35,16 +45,18 @@ msbuild "Unir-PDFs-Drive.sln" -t:restore -p:RestorePackagesConfig=true
 ```
 
 ```powershell
-msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release -p:SignManifests=false -p:SignAssembly=false
+msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release
 ```
 
-El proyecto está configurado para firmar el manifiesto de ClickOnce con un certificado que no está en el repo; por eso, para compilar en otra PC, hay que apagar la firma con esas dos propiedades. El ejecutable queda en `UnirPdfsDrive\bin\Release\`.
+El ejecutable queda en `UnirPdfsDrive\bin\Release\`.
 
 Para correr las pruebas automáticas (después de compilar):
 
 ```powershell
 dotnet test "UnirPdfsDrive.Pruebas\bin\Release\net472\UnirPdfsDrive.Pruebas.dll"
 ```
+
+El CI de GitHub Actions corre estos mismos tres comandos en cada push y PR a `master`.
 
 ## Cómo usarla
 
@@ -67,3 +79,7 @@ dotnet test "UnirPdfsDrive.Pruebas\bin\Release\net472\UnirPdfsDrive.Pruebas.dll"
 - Los PDF protegidos con contraseña se saltean (quedan en la carpeta con un aviso).
 - Si quedó un `Respaldo.pdf` de una versión anterior en la carpeta, se saltea con un aviso: revisarlo y borrarlo a mano.
 - Usa iTextSharp 5, que está discontinuado y tiene licencia AGPL.
+
+## Licencia
+
+[GNU AGPL v3.0](LICENSE). La app usa y redistribuye en el `.zip` del Release [iTextSharp 5.5.13.4](https://www.nuget.org/packages/iTextSharp/5.5.13.4) (AGPL) y [BouncyCastle.Cryptography 2.7.0](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) (MIT).

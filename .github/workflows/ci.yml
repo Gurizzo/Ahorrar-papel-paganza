@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  compilar-y-probar:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restaurar paquetes
+        run: msbuild "Unir-PDFs-Drive.sln" -t:restore -p:RestorePackagesConfig=true -nologo
+
+      - name: Compilar en Release
+        run: msbuild "Unir-PDFs-Drive.sln" -p:Configuration=Release -nologo
+
+      - name: Correr las pruebas
+        run: dotnet test "UnirPdfsDrive.Pruebas\bin\Release\net472\UnirPdfsDrive.Pruebas.dll"
