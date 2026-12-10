@@ -79,3 +79,7 @@ El CI de GitHub Actions corre estos mismos tres comandos en cada push y PR a `ma
 - Los PDF protegidos con contraseña se saltean (quedan en la carpeta con un aviso).
 - Si quedó un `Respaldo.pdf` de una versión anterior en la carpeta, se saltea con un aviso: revisarlo y borrarlo a mano.
 - Usa iTextSharp 5, que está discontinuado y tiene licencia AGPL.
+
+## Licencia
+
+[GNU AGPL v3.0](LICENSE). La app usa y redistribuye en el `.zip` del Release [iTextSharp 5.5.13.4](https://www.nuget.org/packages/iTextSharp/5.5.13.4) (AGPL) y [BouncyCastle.Cryptography 2.7.0](https://www.nuget.org/packages/BouncyCastle.Cryptography/2.7.0) (MIT).

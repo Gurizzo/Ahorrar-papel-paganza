@@ -23,6 +23,7 @@ Códigos de salida: `0` todo bien, `1` terminó pero salteó archivos, `2` error
 - `UnirPdfsDrive.Pruebas/` — pruebas MSTest (proyecto de estilo SDK, `net472`, `PackageReference`).
 - `.github/workflows/ci.yml` — CI en `windows-latest`: restaura, compila en Release y corre las pruebas en cada push y PR a `master`.
 - `docs/demo.gif` — demo para el README y el portfolio (ver "Release y demo").
+- `LICENSE` — texto oficial de la GNU AGPL v3 (sin modificar).
 - `1606572206558.ico` — ícono (está repetido en la raíz y en el proyecto).
 
 ## Compilar
@@ -89,7 +90,7 @@ Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 
 ## Release y demo
 - Release `v1.0.0` (creado como borrador el 10/12/2026; lo publica el dueño del repo). El anterior, `v0.1.0-alpha` (2022), queda como está.
-- El `.zip` del Release (`UnirPdfsDrive-v1.0.0.zip`) tiene una carpeta `UnirPdfsDrive-v1.0.0` con `UnirPdfsDrive.exe`, `UnirPdfsDrive.exe.config`, `itextsharp.dll`, `BouncyCastle.Cryptography.dll` y un `LEEME.txt` (sin `.pdb` ni `.xml`). Se arma a mano desde `UnirPdfsDrive\bin\Release\` con `Compress-Archive`, después de compilar en Release.
+- El `.zip` del Release (`UnirPdfsDrive-v1.0.0.zip`) tiene una carpeta `UnirPdfsDrive-v1.0.0` con `UnirPdfsDrive.exe`, `UnirPdfsDrive.exe.config`, `itextsharp.dll`, `BouncyCastle.Cryptography.dll`, `LICENSE` y un `LEEME.txt` (sin `.pdb` ni `.xml`). Se arma a mano desde `UnirPdfsDrive\bin\Release\` con `Compress-Archive`, después de compilar en Release.
 - Antes de subirlo, probarlo descomprimido en una carpeta de prueba con la `G:` falsa de `subst` (ver "A mano").
 - `docs/demo.gif` se generó desde la salida real de esa prueba (3 PDF "Comprobante-ejemplo" en `G:\Mi unidad\Facturas`, el `.exe` en `G:\UnirPdfsDrive`), dibujada como una terminal con Pillow (Python). Muestra solo la `G:` de prueba: si se rehace, revisar cada cuadro (sin rutas reales, usuario ni datos personales).
 - El README enlaza `releases/latest/download/UnirPdfsDrive-v1.0.0.zip`: si cambia la versión, cambiar el nombre del `.zip` en el README.
@@ -99,9 +100,9 @@ Corridas con PDF de prueba sin comprimir y uno con compresión completa:
 - El 10/12/2026 el repo pasó a llamarse Unir-PDFs-Drive: solución `Unir-PDFs-Drive.sln`, proyecto y ejecutable `UnirPdfsDrive` (`RootNamespace` `UnirPdfsDrive`). El namespace del código sigue siendo `MergePDF` para no renombrar código existente.
 - Entrada y salida se configuran en `App.config` (`DirectorioDeCreacion`, `DirectorioDeSalida`). El valor por defecto sigue siendo la carpeta de `G:` de siempre, para no cambiar el comportamiento de quien ya la usa.
 - Ya no se crea `Respaldo.pdf`: el PDF del mes se escribe en un `.tmp` y se reemplaza solo cuando está completo. Si aparece un `Respaldo.pdf` viejo en la entrada se saltea y se avisa, para no duplicar páginas.
+- Licencia **AGPL-3.0** (elegida por el dueño el 10/12/2026): la app usa iTextSharp 5 (AGPL) y el `.zip` del Release lo redistribuye; la app no se vende (práctica, portfolio y uso personal). BouncyCastle.Cryptography es MIT. El `LICENSE` va también dentro del `.zip`.
 - Un archivo salteado (no PDF, dañado o protegido) no frena la corrida: se unen los válidos y el salteado queda en la carpeta. Un error durante la unión sí frena todo y no borra nada.
 
 ## Pendientes
 - iTextSharp 5 está discontinuado (AGPL). BouncyCastle ya está en 2.7.0, sin avisos NU1902. A largo plazo, evaluar migrar a otra librería.
-- El repo no tiene archivo de licencia. Como el `.zip` incluye iTextSharp (AGPL), conviene decidir la licencia del repo (el código fuente ya es público).
 - Sumar la app al portfolio cuando el Release v1.0.0 esté publicado.
